@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: telco
+      POSTGRES_USER: telco
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-telco_local}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - telco_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U telco -d telco"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  telco_pgdata:
