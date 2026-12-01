@@ -1,10 +1,12 @@
-# Telecom Customer Churn & Revenue Leakage Analysis
+> 🌐 **Idioma / Language:** [🇪🇸 Español](README.md) | [🇺🇸 English](README.en.md)
 
-A PostgreSQL 16 portfolio project inspired by IBM's Telco Customer Churn dataset. It identifies where subscriber churn concentrates, translates churn into a monthly revenue exposure metric, and evaluates a transparent risk score. The seeded demo contains 80,000 synthetic subscribers. Results describe the simulation.
+# Análisis de abandono de clientes y pérdida de ingresos en telecomunicaciones
 
-## Business problem and data architecture
+Un proyecto de portafolio en PostgreSQL 16 inspirado en el conjunto de datos Telco Customer Churn de IBM. Identifica dónde se concentra la pérdida de suscriptores, la traduce en una métrica de exposición de ingresos mensual y evalúa una puntuación de riesgo transparente. La demostración generada con la semilla 42 contiene 80,000 suscriptores sintéticos. Los resultados describen la simulación.
 
-Telecom retention teams need to decide which contract, billing and service segments deserve investigation. The Python loader sends a flat Telco CSV or a reproducible simulation into three relational tables using PostgreSQL COPY in one transaction. Staging standardizes historical charges, groups tenure and counts six internet add-ons. The analytics layer exposes one fact row per subscriber.
+## Problema de negocio y arquitectura de datos
+
+Los equipos de retención de telecomunicaciones deben decidir qué segmentos de contratos, facturación y servicios merecen investigación. El cargador Python envía un CSV plano de telecomunicaciones o una simulación reproducible en tres tablas relacionales usando PostgreSQL COPY en una transacción. La capa de preparación estandariza los cargos históricos, agrupa la antigüedad y cuenta con seis complementos de Internet. La capa de análisis expone una fila de hechos por suscriptor.
 
 ```mermaid
 erDiagram
@@ -49,53 +51,53 @@ erDiagram
     }
 ```
 
-The diagram shows logical keys of views. PostgreSQL enforces primary and foreign keys on the [relational tables](docs/erd.md). Plan and bundle keys derive from constrained attribute combinations and remain stable across loads. Lost MRR sums the last monthly charge of churned subscribers. It measures exposure in a snapshot since the source has no event timestamps. Total charges measure historical billing and serve as an observed LTV proxy.
+El diagrama muestra claves lógicas de vistas. PostgreSQL aplica claves primarias y foráneas en las [tablas relacionales](docs/erd.md). Las claves de plan y paquete se derivan de combinaciones de atributos restringidos y permanecen estables entre cargas. El MRR perdido suma el último cargo mensual de suscriptores que abandonaron el servicio. Mide la exposición en una instantánea, ya que la fuente no tiene marcas de tiempo de eventos. Los cargos totales miden la facturación histórica y sirven como una aproximación del valor de vida observado (LTV).
 
-## Reconciliation
+## Reconciliación
 
-| Control | PostgreSQL result |
+|Control|Resultado PostgreSQL|
 | --- | ---: |
-| Customers / contracts / service snapshots | 80,000 / 80,000 / 80,000 |
-| Blank new-account totals converted to zero | 400 |
-| Null cleaned totals | 0 |
-| Fact rows before and after joining all dimensions | 80,000 / 80,000 |
-| Duplicate subscribers or missing dimension keys | 0 |
-| Monthly charges, staging and star | 5,232,667.54 each |
-| Lost MRR, staging and star | 1,417,669.72 each |
-| Churned subscribers | 20,848 (26.06%) |
+|Clientes/contratos/instantáneas de servicios| 80,000 / 80,000 / 80,000 |
+|Totales de cuentas nuevas en blanco convertidos a cero| 400 |
+|Totales limpios nulos| 0 |
+|Filas de hechos antes y después de unir todas las dimensiones| 80,000 / 80,000 |
+|Suscriptores duplicados o claves de dimensión faltantes| 0 |
+| Cargos mensuales en preparación y modelo estrella | 5,232,667.54 en ambos |
+| MRR perdido en preparación y modelo estrella | 1,417,669.72 en ambos |
+| Suscriptores que abandonaron el servicio | 20,848 (26.06%) |
 
-The [load checks](sql/checks/02_mock_counts.sql) and [dimensional checks](sql/checks/03_reconciliation.sql) raise an error on failed controls.
+Las [verificaciones de carga](sql/checks/02_mock_counts.sql) y las [verificaciones dimensionales](sql/checks/03_reconciliation.sql) generan un error en los controles fallidos.
 
-## Key findings
+## Hallazgos clave
 
-| Analysis | Result from the synthetic data |
+|Análisis|Resultado de los datos sintéticos|
 | --- | --- |
-| Q1 · Revenue leakage | Month-to-month customers at 0–6 months had 44.77% churn and accounted for 24.54% of lost MRR. |
-| Q2 · Service combinations | Fiber customers without technical support had 33.99% churn versus 24.90% with support. |
-| Q3 · Relative pricing | Subscriber T000002 paid 92.94 on a two-year fiber contract, 6.64 above the peer mean, at the 78.39th percentile. |
-| Q4 · Survival estimate | Estimated retention was 89.89% at month 12 and 40.50% at month 72. |
-| Q5 · Autopay | At 0–6 months, churn was 39.16% for autopay versus 45.43% for manual payment. |
-| Q6 · Pareto | 11 of 36 segments accounted for 81.62% of lost MRR. Month-to-month fiber with electronic checks alone accounted for 27.27%. |
-| Q7 · Add-ons | One add-on averaged 69.61 per month and 66.53% retained; six averaged 94.78 and 87.60%. |
-| Q8 · Risk scoring | The top decile captured 3,678 of 20,848 churners (17.64%) and had 45.98% churn. |
+| Q1 · Pérdida de ingresos | Los clientes con contrato mensual y 0–6 meses de antigüedad registraron 44.77% de abandono y aportaron 24.54% del MRR perdido. |
+|Q2 · Combinaciones de servicios|Los clientes de fibra sin soporte técnico tuvieron un 33.99% de abandono frente al 24.90% con soporte.|
+|Q3 · Precios relativos|El suscriptor T000002 pagó 92.94 por un contrato de fibra a dos años, 6.64 por encima de la media de sus pares, en el percentil 78.39|
+|Q4 · Estimación de supervivencia|La retención estimada fue del 89.89% al mes 12 y del 40.50% al mes 72.|
+| Q5 · Pago automático | Entre 0 y 6 meses de antigüedad, el abandono fue 39.16% con pago automático frente a 45.43% con pago manual. |
+| Q6 · Pareto | 11 de 36 segmentos concentraron 81.62% del MRR perdido. Solo la fibra con contrato mensual y cheque electrónico representó 27.27%. |
+| Q7 · Servicios adicionales | Con un servicio adicional, la media mensual fue 69.61 y la retención 66.53%; con seis, 94.78 y 87.60%, respectivamente. |
+| Q8 · Puntuación de riesgo | El decil superior incluyó 3,678 de los 20,848 clientes que abandonaron (17.64%) y tuvo una tasa de abandono del 45.98%. |
 
-The [executive summary](docs/insights_summary.md) provides sample counts and caveats. The survival estimate relies on recorded tenure as time to churn or censoring. The risk rule uses each input before consulting the label, and its reported performance is in-sample. Price, service and payment comparisons are descriptive.
+El [resumen ejecutivo](docs/insights_summary.md) proporciona recuentos de muestra y advertencias. La estimación de supervivencia se basa en la antigüedad registrada como tiempo de rotación o censura. La regla de riesgo utiliza cada entrada antes de consultar la etiqueta y su rendimiento informado está dentro de la muestra. Las comparaciones de precios, servicios y pagos son descriptivas.
 
-## SQL performance tuning
+## Ajuste de rendimiento SQL
 
-A survey of all eight queries identified Q3, Q8 and Q6 as the most expensive. The paired benchmark used a warm-up and three measured executions per phase on PostgreSQL 16.16. Times below are medians.
+Una evaluación de las ocho consultas identificó a Q3, Q8 y Q6 como las de mayor costo de ejecución. El benchmark emparejado utilizó un calentamiento y tres ejecuciones medidas por fase en PostgreSQL 16.16. Los tiempos a continuación son medianas.
 
-| Query | Baseline | Original + indexes | Rewrite + indexes | Reduction vs. baseline |
+|Consulta|Base|Consulta original + índices|Consulta reescrita + índices|Reducción frente al valor inicial|
 | --- | ---: | ---: | ---: | ---: |
-| Q3 · Price position | 1,446.273 ms | 1,672.988 ms | 402.753 ms | 72.15% |
-| Q6 · Revenue Pareto | 488.981 ms | 526.956 ms | 63.095 ms | 87.10% |
-| Q8 · Churn score | 1,493.173 ms | 1,510.460 ms | 237.199 ms | 84.11% |
+|Q3 · Posición de precio| 1,446.273 ms | 1,672.988 ms | 402.753 ms | 72.15% |
+|Q6 · Ingresos Pareto| 488.981 ms | 526.956 ms | 63.095 ms | 87.10% |
+|Q8 · Puntuación de abandono| 1,493.173 ms | 1,510.460 ms | 237.199 ms | 84.11% |
 
-The rewrites join contracts and service attributes once on the customer key, eliminating repeated star-view joins and key computation. The broad queries retained sequential scans of both base tables; adding indexes alone did not provide a speedup. Q6 eliminated temporary I/O, while Q3 and Q8 reduced it. Main benchmark shared reads were zero on a warm cache. A separate selective churn query used the partial covering index with zero heap fetches. The [benchmark script](sql/05_performance.sql) records actual buffer counts and confirms equal results using two-way `EXCEPT ALL`. Run it on the local demo; it recreates the two indexes it owns.
+Las reescrituras unen contratos y atributos de servicio una vez en la clave del cliente, eliminando uniones repetidas en estrella y cálculos de claves. Las consultas amplias retuvieron escaneos secuenciales de ambas tablas base; Agregar índices por sí solo no proporcionó una aceleración. Q6 eliminó la E/S temporal, mientras que Q3 y Q8 la redujeron. Las lecturas compartidas de referencia principales fueron cero en un caché precalentada. Una consulta de abandono selectiva separada utilizó el índice de cobertura parcial con cero accesos a la tabla. El [script de referencia](sql/05_performance.sql) registra los recuentos de búfer reales y confirma resultados iguales utilizando `EXCEPT ALL` bidireccional. Ejecútelo en la demostración local; recrea los dos índices que posee.
 
-## Quickstart (3 commands)
+## Inicio rápido (3 comandos)
 
-Use Docker Compose v2 and Python 3 with venv on Linux, macOS or WSL. Run from the repository root with a fresh local project volume.
+Utilice Docker Compose v2 y Python 3 con venv en Linux, macOS o WSL. Ejecútelo desde la raíz del repositorio con un volumen de proyecto local nuevo.
 
 ```sh
 docker compose up -d --wait
@@ -103,9 +105,9 @@ sh scripts/bootstrap.sh
 docker compose exec -T db psql -X -U telco -d telco -v ON_ERROR_STOP=1 -f - < sql/04_business_queries.sql
 ```
 
-Bootstrap installs psycopg, applies the schema, loads the default mock dataset, and creates staging and analytics views. PostgreSQL listens on `127.0.0.1:5434`. Export `POSTGRES_PORT` and `POSTGRES_PASSWORD` before starting Compose if you change the defaults. `docker compose down` stops the service and preserves the named volume.
+Bootstrap instala psycopg, aplica el esquema, carga el conjunto de datos simulado predeterminado y crea vistas de preparación y análisis. PostgreSQL escucha en `127.0.0.1:5434`. Exporte `POSTGRES_PORT` y `POSTGRES_PASSWORD` antes de iniciar Compose si cambia los valores predeterminados. `docker compose down` detiene el servicio y conserva el volumen nombrado.
 
-To run the demo controls and the benchmark:
+Para ejecutar los controles de demostración y el benchmark:
 
 ```sh
 for file in sql/checks/02_mock_counts.sql sql/checks/03_reconciliation.sql sql/05_performance.sql; do
@@ -113,4 +115,4 @@ for file in sql/checks/02_mock_counts.sql sql/checks/03_reconciliation.sql sql/0
 done
 ```
 
-To load real data instead, use a fresh database with the base schema and install `requirements.txt`. Put the IBM-style UTF-8 CSV in `data/raw/` and run `python scripts/load_data.py --csv`, or pass an explicit path using `--csv PATH`. The loader preserves raw total charge blanks and rejects invalid or out-of-range nonblank amounts. If invalid nonblank text is inserted directly into the database, staging returns NULL for that row instead of crashing or treating it as zero. Apply the staging and dimensional scripts after the import. Use `DATABASE_URL` to override the connection. Raw data is excluded from Git.
+Para cargar datos reales, utilice una base de datos nueva con el esquema base e instale `requirements.txt`. Coloque el UTF-8 CSV de estilo IBM en `data/raw/` y ejecute `python scripts/load_data.py --csv`, o pase una ruta explícita usando `--csv PATH`. El cargador conserva los valores vacíos de cargos totales originales y rechaza importes no vacíos inválidos o fuera de rango. Si se inserta texto no válido que no esté en blanco directamente en la base de datos, la preparación devuelve NULL para esa fila en lugar de fallar o tratarla como cero. Aplique los scripts de preparación y dimensiones después de la importación. Utilice `DATABASE_URL` para anular la conexión. Los datos originales están excluidos de Git.

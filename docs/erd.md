@@ -1,4 +1,4 @@
-# Source relational model
+# Modelo relacional de origen
 
 ```mermaid
 erDiagram
@@ -36,4 +36,4 @@ erDiagram
     }
 ```
 
-A subscriber has at most one contract and service snapshot. The loader supplies both for each subscriber in the demo.
+Un suscriptor tiene como máximo un contrato y una instantánea del servicio. El cargador proporciona ambos para cada suscriptor en la demostración.
